@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Cumpleaños</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:'Montserrat',sans-serif;
+    background:linear-gradient(135deg,#f8fafc,#eef2ff);
+    overflow:hidden;
+    transition:background 1s ease;
+}
+body.celebration{
+    background:radial-gradient(circle at top,#fde68a,#fbcfe8,#bfdbfe);
+}
+
+/* GLOBOS */
+.balloons{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:1;
+}
+.balloon{
+    position:absolute;
+    top:-80px;
+    width:38px;
+    height:52px;
+    border-radius:50%;
+    opacity:.85;
+    animation:fall linear infinite;
+}
+.balloon::after{
+    content:'';
+    position:absolute;
+    bottom:-18px;
+    left:50%;
+    width:2px;
+    height:18px;
+    background:rgba(0,0,0,.25);
+    transform:translateX(-50%);
+}
+@keyframes fall{
+    to{transform:translateY(120vh);}
+}
+
+/* IMAGEN */
+.birthday-image{
+    position:fixed;
+    inset:0;
+    background:rgba(255,255,255,.9);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    opacity:0;
+    pointer-events:none;
+    transition:.7s;
+    z-index:20;
+}
+.birthday-image.show{
+    opacity:1;
+    pointer-events:auto;
+}
+.birthday-image img{
+    width:280px;
+    animation:zoom 1s ease forwards;
+}
+@keyframes zoom{
+    from{transform:scale(.6);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+.back-btn{
+    margin-top:25px;
+    padding:10px 24px;
+    border:none;
+    border-radius:50px;
+    background:#1e3a8a;
+    color:#fff;
+    cursor:pointer;
+}
+
+/* TARJETA */
+.card-wrapper{perspective:1500px;z-index:10}
+.card{
+    width:340px;
+    height:460px;
+    background:#fff;
+    border-radius:28px;
+    box-shadow:0 20px 40px rgba(0,0,0,.15);
+    transform-style:preserve-3d;
+    transition:.9s cubic-bezier(.34,1.56,.64,1);
+    cursor:pointer;
+}
+.card.open{transform:rotateY(-180deg)}
+.card-front,.card-back{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    border-radius:28px;
+    padding:30px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+.card-back{transform:rotateY(180deg)}
+
+h2{letter-spacing:4px;color:#1e3a8a;font-size:1rem}
+.joke{
+    font-family:'Playfair Display',serif;
+    font-style:italic;
+    color:#1e3a8a;
+    margin-bottom:20px;
+}
+.message{
+    font-size:1.7rem;
+    font-weight:600;
+    color:#1e3a8a;
+}
+.sub-message{
+    font-size:.95rem;
+    line-height:1.7;
+    margin:18px 0;
+}
+.btn{
+    padding:12px 26px;
+    border:none;
+    border-radius:50px;
+    background:linear-gradient(90deg,#1e3a8a,#334155);
+    color:#fff;
+    cursor:pointer;
+}
+svg{width:130px}
+</style>
+</head>
+
+<body>
+
+<div class="balloons" id="balloons"></div>
+
+<div class="birthday-image" id="birthdayImage">
+    <img src="img/img.jpg" alt="Feliz Cumpleaños">
+    <button class="back-btn" onclick="volver()">Volver 🤍</button>
+</div>
+
+<div class="card-wrapper">
+<div class="card" onclick="this.classList.toggle('open')">
+
+<div class="card-front">
+<svg viewBox="0 0 120 120">
+<circle cx="35" cy="30" r="14" fill="#d6c4a8"/>
+<circle cx="85" cy="30" r="14" fill="#d6c4a8"/>
+<circle cx="60" cy="45" r="28" fill="#e6d3b3"/>
+<circle cx="50" cy="42" r="3"/>
+<circle cx="70" cy="42" r="3"/>
+<ellipse cx="60" cy="52" rx="8" ry="6" fill="#f5e6cf"/>
+<circle cx="60" cy="50" r="2"/>
+<ellipse cx="60" cy="85" rx="25" ry="20" fill="#e6d3b3"/>
+<path d="M60 78 C58 72,48 72,48 80
+         C48 88,60 94,60 94
+         C60 94,72 88,72 80
+         C72 72,62 72,60 78Z" fill="#e11d48"/>
+</svg>
+<h2>UN DETALLE</h2>
+<p>TOCA PARA ABRIR</p>
+</div>
+
+<div class="card-back">
+<p class="joke">
+“Hay personas que llegan a la vida sin hacer ruido…
+y sin darse cuenta, la hacen más bonita solo con estar.”
+</p>
+<div class="message">Feliz cumpleaños ✨</div>
+<p class="sub-message">
+Ojalá este nuevo año te regale calma,
+momentos bonitos y sonrisas sinceras.
+Yo solo quería estar hoy…
+porque de alguna forma, me importas.
+</p>
+<button class="btn" onclick="celebrar(event)">Para tu día 🤍</button>
+</div>
+
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+<script>
+let confettiInterval;
+
+function crearGlobos(){
+    const colors=['#f87171','#facc15','#60a5fa','#f472b6','#34d399'];
+    const b=document.createElement('div');
+    b.className='balloon';
+    b.style.left=Math.random()*100+'vw';
+    b.style.background=colors[Math.floor(Math.random()*colors.length)];
+    b.style.animationDuration=(7+Math.random()*5)+'s';
+    document.getElementById('balloons').appendChild(b);
+    setTimeout(()=>b.remove(),12000);
+}
+
+setInterval(crearGlobos,800);
+
+function celebrar(e){
+    e.stopPropagation();
+    document.body.classList.add('celebration');
+    document.getElementById('birthdayImage').classList.add('show');
+
+    confettiInterval=setInterval(()=>{
+        confetti({particleCount:40,spread:100,origin:{y:0}});
+    },1200);
+}
+
+function volver(){
+    document.getElementById('birthdayImage').classList.remove('show');
+    document.body.classList.remove('celebration');
+    clearInterval(confettiInterval);
+}
+</script>
+
+</body>
+</html>
